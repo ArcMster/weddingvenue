@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Riverside mandapam at sunset</title>
-<meta name="claude:search" content="An interactive 3D walkthrough of an outdoor Kerala wedding venue at sunset. A carved wooden mandapam with jasmine strands stands in front of a river and coconut palms, with 250 ceremony chairs, a cane photo corner a dining lawn of 25 tables for 250 guests, and an open tiled-roof pavilion reached by a paved path through a low green gate. Drag to look around, tap a place to fly there, slide the light from golden hour to dusk, or play a gift hunt game as a child who runs round the lawn finding hidden presents against the clock, with a score card. Also: 3D event venue visualization, wedding decor mockup, stage render.">
+<meta name="claude:search" content="An interactive 3D walkthrough of an outdoor Kerala wedding venue at sunset. A carved wooden mandapam with jasmine strands stands in front of a river and coconut palms, with 250 ceremony chairs, a cane photo corner a dining lawn of 25 tables for 250 guests, and an open tiled-roof pavilion reached by a paved path through a low green gate. It opens with a drone shot over the grounds. Drag to look around, tap a place to fly there, slide the light from golden hour to dusk, or play a gift hunt game as a child who runs round the lawn finding hidden presents against the clock, with a score card. Also: 3D event venue visualization, wedding decor mockup, stage render.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&display=swap">
 <style>
@@ -9,7 +9,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:linear-gradient(#6b5a78,#e39a6c 58%,#5a3a2c);color:var(--ivory);font:500 16px/1.4 Figtree,system-ui,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-3px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-3px;opacity:0;transition:opacity 1.6s}
+.ready canvas{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
@@ -26,6 +27,9 @@ nav{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 8px;scrollbar-width:no
 input{width:100%;height:44px;margin:0;accent-color:var(--gold)}
 .bare header,.bare footer{display:none}
 #play{pointer-events:auto;margin-top:10px;background:var(--gold);color:var(--deep);border-color:var(--gold);font-weight:600}#play:hover{background:#ffd48c}
+#skip{display:none;position:fixed;z-index:3;right:14px;bottom:22px}
+header,footer,#hide{transition:opacity .9s}
+.drone :is(footer,#hide){opacity:0;pointer-events:none;visibility:hidden}.drone :is(#msg,#play){visibility:hidden}.drone #skip{display:block}
 #pad{display:none}
 .playing header,.playing footer,.playing #hide{display:none}.playing #pad{display:block}
 #pad>*{position:fixed;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -55,7 +59,7 @@ input{width:100%;height:44px;margin:0;accent-color:var(--gold)}
 @media(min-width:900px){footer{display:flex;align-items:center;justify-content:space-between}.light{width:440px;flex:none}}
 </style>
 <header><h1>Riverside mandapam at sunset</h1><p id="msg" role="status">Setting up the venue…</p><button id="play" hidden>Play the gift hunt</button></header>
-<button id="hide" aria-pressed="false">Hide</button>
+<button id="hide" aria-pressed="false">Hide</button><button id="skip">Skip intro</button>
 <footer><nav id="views" aria-label="Places"></nav>
 <div class="light"><label for="light">Golden hour</label><input id="light" type="range" min="0" max="100" value="50" aria-label="Light, from golden hour through sunset to dusk"><span>Dusk</span></div></footer>
 
@@ -102,7 +106,7 @@ const woodT=tex(256,512,(g,w,h)=>{g.fillStyle='#d9d0c8';g.fillRect(0,0,w,h);for(
 const carveT=tex(256,128,(g,w,h)=>{g.fillStyle='#888';g.fillRect(0,0,w,h);for(let k=0;k<2;k++){const x=64+k*128;for(let r=0;r<4;r++){g.strokeStyle=r%2?'#fff':'#111';g.lineWidth=5;const s=1-r*.22;g.beginPath();g.moveTo(x,64-58*s);g.bezierCurveTo(x+62*s,64-30*s,x+52*s,64+36*s,x,64+54*s);g.bezierCurveTo(x-52*s,64+36*s,x-62*s,64-30*s,x,64-58*s);g.stroke()}}g.fillStyle='#fff';g.fillRect(0,0,w,7);g.fillRect(0,h-7,w,7)},false);
 const caneT=tex(128,128,(g,w)=>{g.clearRect(0,0,w,w);g.lineCap='butt';const s=32;for(let i=-1;i<5;i++)for(const o of[-4,4]){g.strokeStyle='#e2bd7c';g.lineWidth=4;g.beginPath();g.moveTo(i*s+16+o,0);g.lineTo(i*s+16+o,w);g.stroke();g.strokeStyle='#cfa662';g.beginPath();g.moveTo(0,i*s+16+o);g.lineTo(w,i*s+16+o);g.stroke()}g.strokeStyle='#d8b06c';g.lineWidth=5;for(let i=-4;i<9;i++){g.beginPath();g.moveTo(i*s,0);g.lineTo(i*s+w,w);g.moveTo(i*s,0);g.lineTo(i*s-w,w);g.stroke()}},true);
 const tileT=tex(256,256,(g,w)=>{g.fillStyle='#5e3a28';g.fillRect(0,0,w,w);for(let y=0;y<8;y++)for(let x=-1;x<9;x++){const l=R(26,42);g.fillStyle=`hsl(${R(20,31)},${R(26,42)}%,${R()>.84?l+30:l+20}%)`;g.beginPath();g.roundRect(x*32+(y%2)*16+1,y*32,30,29,[0,0,10,10]);g.fill()}});
-const grassT=tex(512,512,(g,w)=>{g.fillStyle='#5f7a34';g.fillRect(0,0,w,w);for(let i=0;i<9000;i++){g.strokeStyle=`hsla(${R(66,100)},${R(30,52)}%,${R(18,46)}%,.55)`;g.lineWidth=R(1,2.4);const x=R(w),y=R(w);g.beginPath();g.moveTo(x,y);g.lineTo(x+R(-6,6),y+R(-13,-4));g.stroke()}},true,34,28);
+const grassT=tex(512,512,(g,w)=>{g.fillStyle='#5f7a34';g.fillRect(0,0,w,w);for(let i=0;i<9000;i++){g.strokeStyle=`hsla(${R(66,100)},${R(30,52)}%,${R(18,46)}%,.55)`;g.lineWidth=R(1,2.4);const x=R(w),y=R(w);g.beginPath();g.moveTo(x,y);g.lineTo(x+R(-6,6),y+R(-13,-4));g.stroke()}},true,78,28);
 const waveT=tex(256,256,(g,w)=>{const im=g.createImageData(w,w),W=[];for(let i=0;i<34;i++){const a=R(2*PI),f=1+Math.floor(R(1)**1.6*13);W.push([Math.round(Math.cos(a)*f),Math.round(Math.sin(a)*f),R(2*PI),1/(1+f*.32)])}for(let y=0;y<w;y++)for(let x=0;x<w;x++){let dx=0,dy=0;for(const[k,l,p,m]of W){const c=Math.cos((k*x+l*y)/w*2*PI+p)*m;dx+=c*k;dy+=c*l}const n=V(-dx*.045,-dy*.045,1).normalize(),i=(y*w+x)*4;im.data[i]=n.x*127+128;im.data[i+1]=n.y*127+128;im.data[i+2]=n.z*127+128;im.data[i+3]=255}g.putImageData(im,0,0)},false);
 const weaveT=tex(128,128,(g,w)=>{for(let y=0;y<w;y+=4)for(let x=0;x<w;x+=4){const l=((x+y)/4%2?150:105)+R(-22,22);g.fillStyle=`rgb(${l},${l},${l})`;g.fillRect(x,y,4,4)}},false,9,9);
 const stoneT=tex(512,256,(g,w,h)=>{g.fillStyle='#4a3a30';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=-1;x<6;x++){const l=R(44,64);g.fillStyle=`hsl(${R(14,28)},${R(18,34)}%,${l}%)`;g.beginPath();g.roundRect(x*96+(y%2)*48+3,y*64+3,90,58,9);g.fill()}for(let i=0;i<5000;i++){g.fillStyle=`rgba(${R()>.5?'30,20,14':'240,215,190'},${R(.05,.22)})`;g.fillRect(R(w),R(h),R(1,4),R(1,4))}});
@@ -344,7 +348,7 @@ poleL(PVX+2.95,GZ-2.2,-1,5.6);poleL(PVX+2.9,BK-1.9,-1,4.3);
 {const q=new T.Mesh(roof.geo(),roofM);q.castShadow=q.receiveShadow=true;scene.add(q)}
 
 /* ---------- lawn, banks, river ---------- */
-{const g=new T.PlaneGeometry(130,62,65,31);g.rotateX(-PI/2);const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i)+10.3;p.setZ(i,Math.max(z,-20.35)); // level right up to the river wall
+{const g=new T.PlaneGeometry(300,62,150,31);g.rotateX(-PI/2);const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i)+10.3;p.setZ(i,Math.max(z,-20.35)); // level right up to the river wall
  const s=.82+.12*Math.sin(x*.33+z*.21)+.1*Math.sin(x*.12-z*.4);c.push(s,s,s*.92)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();const m=new T.Mesh(g,std({map:grassT,roughness:.95}));m.receiveShadow=true;scene.add(m)}
 const far=new Bag();{const g=sheet(80,8,(u,v)=>{const x=(u-.5)*520,z=-96-v*80+Math.sin(u*23)*3;return[x,-1.2+sm(0,.2,v)*2+v*3,z]});far.add(g,'#4a5a2c');
  for(const[z,h,c,o]of[[-230,26,'#5b6458',1],[-330,46,'#77706f',4]])far.add(sheet(90,1,(u,v)=>[(u-.5)*1100,v?h*(.45+.3*Math.sin(u*13+o)+.16*Math.sin(u*31+o*2)+.06*Math.sin(u*80)):-4,z]),c);const m=new T.Mesh(far.geo(),std({roughness:1,side:T.DoubleSide}));scene.add(m)}
@@ -373,7 +377,7 @@ for(let i=trees.length-1;i>13;i--){const e=trees[i].elements;if(e[12]>17&&e[12]<
 for(let i=0;i<70;i++)farP[i%3].push(m4((i/70-.5)*330+R(-3,3),.2,R(-116,-99),0,R(6),0,R(.8,1.15)));
 for(let i=0;i<120;i++)farT.push(m4((i/120-.5)*380+R(-4,4),-R(1,3),R(-128,-104),0,R(6),0,R(.85,1.35)));
 // a belt of trees closes the grounds behind and beside the lawn
-const belt=[];for(let i=0;i<46;i++)belt.push(m4(mix(-50,54,i/45)+R(-1.5,1.5),-R(.6,1.8),R(27,37),0,R(6),0,R(1,1.6)));for(let i=0;i<26;i++)belt.push(m4(i%2?R(48,55):R(-47,-39),-R(.6,1.8),mix(-18,30,i/25),0,R(6),0,R(1,1.6)));for(let i=0;i<60;i++)belt.push(m4(R(-48,50),-R(1,1.7),R(23,30),0,R(6),0,R(.3,.5)));
+const belt=[];for(let i=0;i<46;i++)belt.push(m4(mix(-50,54,i/45)+R(-1.5,1.5),-R(.6,1.8),R(27,37),0,R(6),0,R(1,1.6)));for(let i=0;i<26;i++)belt.push(m4(i%2?R(48,55):R(-47,-39),-R(.6,1.8),mix(-18,30,i/25),0,R(6),0,R(1,1.6)));for(let i=0;i<34;i++)belt.push(m4(R(56,120),-R(.6,1.8),R(-15,34),0,R(6),0,R(1,1.6)));for(let i=0;i<60;i++)belt.push(m4(R(-48,50),-R(1,1.7),R(23,30),0,R(6),0,R(.3,.5)));
 for(let i=belt.length-1;i>=0;i--){const e=belt[i].elements;if(e[12]>18&&e[12]<46&&e[14]>14&&e[14]<(e[0]*e[0]+e[2]*e[2]<.5?28:29.5))belt.splice(i,1)}
 palms.forEach((l,k)=>{l.forEach(m=>shade(m.elements[12],m.elements[14],1.6));field(palm(k,true),mat.leaf,l,{near:1});field(palm(k),mat.leaf,farP[k],{cast:false,recv:false})});
 const liteG=tree(false,true);field(tree(true),mat.leaf,trees.slice(0,14),{near:1});field(tree(false),mat.leaf,trees.slice(14),{near:1});field(liteG,mat.leaf,belt,{cast:false,near:1});field(liteG,mat.leaf,farT,{cast:false,recv:false});field(bananaPlant,mat.leaf,nana,{near:1});
@@ -390,7 +394,7 @@ const birds=new T.InstancedMesh(birdG,birdM,13);birds.frustumCulled=false;scene.
 const flock=t=>{for(let i=0;i<13;i++){const k=(i+1>>1)*(i%2?1:-1),x=((t*2.6+70)%190)-95+-Math.abs(k)*1.9+Math.sin(i*5.1)*.7;birds.setMatrixAt(i,m4(x,17+Math.sin(t*.25)*1.2+Math.sin(i*2.3)*.7+Math.sin(t*.9+i)*.25,-72+k*1.7,0,-PI/2+.12,Math.sin(t+i)*.06,.85))}birds.instanceMatrix.needsUpdate=true};flock(0);
 
 /* ---------- river edge, lawn litter, festoon lights ---------- */
-put('stone',new T.PlaneGeometry(130,1.7),'#d8b8a0',m4(0,-.82,-20.42,0,PI));{const g=box(130,.14,.42),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)*56);put('stone',g,'#e0c6b0',m4(0,.01,-20.25))}
+put('stone',new T.PlaneGeometry(300,1.7),'#d8b8a0',m4(0,-.82,-20.42,0,PI));{const g=box(300,.14,.42),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)*129);put('stone',g,'#e0c6b0',m4(0,.01,-20.25))}
 for(let k=0;k<46;k++){const cx=R(-34,34),cz=R(-27,-20.9),n=Math.round(R(40,80));for(let i=0;i<n;i++){const a=R(6.28),q=R(.75),x=cx+Math.cos(a)*q*1.5,z=cz+Math.sin(a)*q;drop('leaf',m4(x,-.72+R(.02,.16),z,R(-.7,-.1),R(6),0,R(.34,.5),.3,R(.2,.28)),pick(['#4f7f34','#6b9a3f','#3f6e30']));if(i%7==0)drop('flower',m4(x,-.5,z,0,R(6),0,.075),pick(['#b9a0dd','#cbb5ea']))}}
 for(const[a,b]of[[-30,-5.6],[5.6,30]])for(let x=a;x<b;x+=R(.5,1.7))areca(x,-.2,-20.75,Math.round(R(5,12)),R(.5,1.15));
 for(let i=0;i<260;i++)drop('leaf',m4(R(-19,20),R(.04,.075),R(-19,9),R(-.3,.3),R(6),R(-.3,.3),R(.05,.12)),pick(['#a8783a','#8a5a2c','#c49a48','#7d7a36']));
@@ -466,10 +470,18 @@ const ctl=new OrbitControls(cam,gl.domElement);Object.assign(ctl,{enableDamping:
 let fly=null,cur=0;
 const go=(i,jump)=>{cur=i;const[,p,t]=views[i],P=V(...p),Q=V(...t);if(cam.aspect<.8&&i==0)P.add(P.clone().sub(Q).multiplyScalar(-.16));if(jump||calm){cam.position.copy(P);ctl.target.copy(Q);fly=null}else fly={a:cam.position.clone(),b:P,c:ctl.target.clone(),d:Q,t:0};[...$('views').children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i))};
 $('views').innerHTML=views.map(v=>`<button>${v[0]}</button>`).join('');
+/* ---------- opening drone shot: wide over the grounds, pan across, then down the aisle to the stage ---------- */
+let drone=null;
+const flyover=()=>{const e=cam.aspect<.8?-1.2:-5.4,path=(...p)=>new T.CatmullRomCurve3(p.map(q=>V(...q)));fly=null;
+ drone={t:0,p:path([41,35,46],[21,29,44],[-7,20,33],[-3.5,9.5,18.5],[0,3.7,6.5],[0,2.35,e]),q:path([31,0,-5],[17,0,-6],[4,.5,-10],[.3,1.6,-14],[0,2.2,-15.5],[0,2.45,-15.5])};ctl.enabled=false;document.body.classList.add('drone');[...$('views').children].forEach(b=>b.setAttribute('aria-pressed',false));film(0)};
+const film=dt=>{drone.t=T.MathUtils.clamp(drone.t+dt/13,0,1);const k=drone.t,u=k*k*(3-2*k)*.55+k*.45;drone.p.getPoint(u,cam.position);drone.q.getPoint(u,ctl.target);cam.lookAt(ctl.target);if(k==1)land()};
+const land=skip=>{if(!drone)return;const d=drone;drone=null;ctl.enabled=true;document.body.classList.remove('drone');if(skip)fly={a:cam.position.clone(),b:d.p.getPoint(1),c:ctl.target.clone(),d:d.q.getPoint(1),t:0}};
+$('skip').onclick=()=>land(true);gl.domElement.addEventListener('pointerdown',()=>land(true));addEventListener('keydown',e=>{if(drone&&e.code=='Escape')land(true)});
 [...$('views').children].forEach((b,i)=>b.onclick=()=>{go(i);b.scrollIntoView({inline:'center',block:'nearest',behavior:calm?'auto':'smooth'})});
 ctl.addEventListener('start',()=>{fly=null;[...$('views').children].forEach(b=>b.setAttribute('aria-pressed',false))});
 $('light').oninput=e=>setLight(e.target.value/100,false);$('light').onchange=e=>setLight(e.target.value/100);
 $('hide').onclick=()=>{const h=document.body.classList.toggle('bare');$('hide').textContent=h?'Show':'Hide';$('hide').setAttribute('aria-pressed',h)};
+if(!calm){const b=document.createElement('button');b.textContent='Drone shot';b.onclick=flyover;$('views').append(b)}
 const size=()=>{const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.fov=w/h>=1.2?42:Math.min(66,2*Math.atan(Math.tan(24*PI/180)/Math.max(.6,w/h))*180/PI);cam.updateProjectionMatrix();gl.setSize(w,h,false)};
 addEventListener('resize',size);size();
 
@@ -603,16 +615,18 @@ function finish(all){G.on=false;const bonus=all?Math.floor(G.left)*2:0;G.pts+=bo
 $('snd').onclick=()=>{G.sound=!G.sound;$('snd').textContent=G.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',G.sound);$('snd').blur()};
 
 /* ---------- run ---------- */
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({light,cur,kid:P.on&&[P.x,P.z,P.h,P.th],p:cam.position.toArray(),t:ctl.target.toArray()}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({light,cur,kid:P.on&&[P.x,P.z,P.h,P.th],...(!drone&&{p:cam.position.toArray(),t:ctl.target.toArray()})}));
 let last=performance.now(),slow=0,frames=0;
-function tick(now){const dt=Math.min(.05,(now-last)/1000),raw=now-last;last=now;
- if(P.on){run(dt,now);hunt(Math.min(.25,raw/1000),now)}else{
+function tick(now){const raw=Math.max(0,now-last),dt=Math.min(.05,raw/1000);last=now;
+ if(P.on){run(dt,now);hunt(Math.min(.25,raw/1000),now)}else if(drone)film(Math.min(.15,raw/1000));else{
  if(fly){fly.t=Math.min(1,fly.t+dt/2.4);const k=sm(0,1,fly.t);cam.position.lerpVectors(fly.a,fly.b,k);cam.position.y+=Math.sin(k*PI)*Math.min(2.2,fly.a.distanceTo(fly.b)*.1);ctl.target.lerpVectors(fly.c,fly.d,k);if(fly.t==1)fly=null}
  ctl.update();const q=ctl.target;q.set(T.MathUtils.clamp(q.x,-20,42),T.MathUtils.clamp(q.y,0,7),T.MathUtils.clamp(q.z,-40,22));if(cam.position.y<.35)cam.position.y=.35}
  if(!calm){water.material.uniforms.time.value+=dt*.42;const t=timeU.value+=dt;flock(t);boat.position.x=-19+Math.sin(t*.035)*9;boat.position.y=-.74+Math.sin(t*.9)*.03;boat.rotation.z=Math.sin(t*.7)*.012;boat.rotation.x=Math.sin(t*1.1)*.02;lamps[0].intensity=lamps[0].base*(1+.05*Math.sin(t*8)+.04*Math.sin(t*13.7))}
  if(skyDirty){skyDirty=false;skyCam.update(gl,skyS)}
  gl.render(scene,cam);
  if(++frames>90&&!document.hidden){slow=raw>36?slow+1:Math.max(0,slow-1);if(slow>60&&dpr>1.3){dpr=Math.max(1.3,dpr*.88);gl.setPixelRatio(dpr);size();slow=0}}}
-const start=s=>{const l=typeof s?.light=='number'?s.light:.5;$('light').value=l*100;setLight(l);go(s?.cur|0,true);if(s?.p){cam.position.fromArray(s.p);ctl.target.fromArray(s.t)}$('msg').textContent='250 ceremony chairs and 25 dining tables of 10. Drag to look around, pinch to zoom, or pick a place below.';$('play').hidden=false;if(s?.kid){[P.x,P.z,P.h,P.th]=s.kid;P.y=floor(P.x,P.z);play(true)}gl.setAnimationLoop(tick)};
+const start=s=>{const l=typeof s?.light=='number'?s.light:.5;$('light').value=l*100;setLight(l);go(s?.cur|0,true);if(s?.p){cam.position.fromArray(s.p);ctl.target.fromArray(s.t)}$('msg').textContent='250 ceremony chairs and 25 dining tables of 10. Drag to look around, pinch to zoom, or pick a place below.';$('play').hidden=false;if(s?.kid){[P.x,P.z,P.h,P.th]=s.kid;P.y=floor(P.x,P.z);play(true)}
+ // draw once first, so the shot starts smoothly after the heavy first frame
+ skyDirty=false;skyCam.update(gl,skyS);if(!calm&&!s?.p&&!s?.kid)flyover();gl.render(scene,cam);last=performance.now();requestAnimationFrame(()=>document.body.classList.add('ready'));gl.setAnimationLoop(tick)};
 hot?.ready?hot.ready(start):start(hot?.data);
 </script></body></html>
