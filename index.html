@@ -97,6 +97,8 @@ header,footer,#hide{transition:opacity .9s}
 <script>
 // A library that fails to load, or no WebGL, should leave words, not a blank page
 window.fail=t=>{document.getElementById('msg').textContent=t};
+// The last line of this file holds #end. If it is missing, the file was cut short when it was copied or uploaded.
+addEventListener('DOMContentLoaded',()=>{if(!document.getElementById('end'))fail('This page did not upload completely. Please upload the whole index.html file again.')});
 </script>
 <script type="module" onerror="fail('The 3D library could not load. Check your connection and reload.')">
 import * as T from 'three';
@@ -675,6 +677,4 @@ const cap=(r,l)=>{const g=new T.CapsuleGeometry(r,l,5,12);g.translate(0,-l/2,0);
 const body=part(kid,0,.54,0,b=>{b.add(lathe([[0,-.09],[.142,-.09],[.146,-.05],[.128,.06],[0,.06]],20),'#f7ecd6',m4(0,0,0,0,0,0,1,1,.86));b.add(lathe([[.143,-.092],[.15,-.092],[.151,-.066],[.146,-.066]],20),GOLD,m4(0,0,0,0,0,0,1,1,.87))});
 const chest=part(body,0,.04,0,b=>{b.add(lathe([[0,-.03],[.143,-.03],[.132,.06],[.142,.2],[.13,.27],[.06,.315],[0,.32]],20),SH,m4(0,0,0,0,0,0,1,1,.74));b.add(new T.TorusGeometry(.052,.013,8,18),'#e3b04d',m4(0,.31,.004,PI/2));b.add(cyl(.04,.045,.09,10),SK,m4(0,.34,0));b.add(box(.014,.2,.01),'#e3b04d',m4(0,.19,.1,-.06))});
 const head=part(chest,0,.47,.01,b=>{b.add(ball(.118,20,16),SK,m4(0,0,0,0,0,0,.95,1.08,1));b.add(new T.SphereGeometry(.128,20,14,0,2*PI,0,1.62),'#15100e',m4(0,.022,-.014,-.38));for(let i=0;i<9;i++)b.add(ball(.034,8,6),'#1b1512',m4((i-4)*.021,.095-Math.abs(i-4)*.008,.068,0,0,0,1,.8,.75));
- for(const e of[-1,1]){b.add(ball(.026,8,6),SK,m4(e*.113,-.008,-.005,0,0,0,.5,1.1,.8));b.add(ball(.0175,10,8),'#ffffff',m4(e*.042,.008,.106,0,0,0,1,1.05,.5));b.add(ball(.0105,8,6),'#120c0a',m4(e*.042,.008,.115,0,0,0,1,1.1,.45));b.add(box(.036,.007,.008),'#15100e',m4(e*.043,.04,.108,0,e*.3,e*-.1))}
- b.add(ball(.015,8,6),'#7d4c2f',m4(0,-.02,.121));b.add(tube([[-.03,-.05,.106],[0,-.061,.112],[.03,-.05,.106]],.006,8,5),'#8f3b32')});
-const arms=[-1,1].map(e=>{const u=part(chest,e*.158,.25,0,b=>{b.add(cap(.0
+ for(const e of[-1,1]){b.add(ball(.026,8,6),SK,m4(e*.113,-.008,-.005,0,0,0,.5,1.1,.8));b.add(ball(.0175,10,8),'#ffffff',m4(e*.042,.008,.106,0,0,0,1,1.05,.5));b.add(ball(.0105,8,6),'#120c0a',m4(e*.042,.008,.115,0,0,0,1,1.1
